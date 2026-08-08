@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fechamento do Dia</title>
+<meta name="theme-color" content="#1C1E22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Food Truck">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icone-180.png">
+<link rel="icon" href="./icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F2EC; --card-bg:#FFFFFF; --ink:#1C1E22; --ink-soft:#5C5F66; --rule:#D9D5C9;
+    --pix:#0E9B94; --cartao:#2C55C4; --dinheiro:#23843F; --apps:#D93B25;
+    --sans:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,"SF Mono","Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.4;padding-bottom:150px}
+  .is-hidden{display:none !important}
+
+  .aviso{background:#FBF2E0;border-bottom:1px solid #E8D9AE;padding:11px 16px;font-size:13.5px;color:#6B5A2E;line-height:1.45}
+  .aviso b{color:#4A3E1F}
+
+  .topo{background:var(--ink);color:var(--paper);padding:16px 18px 18px;position:sticky;top:0;z-index:20}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9BA0A8;margin-bottom:10px}
+  .datenav{display:flex;align-items:center;gap:10px}
+  .seta{flex:0 0 auto;width:48px;height:48px;border-radius:10px;border:1px solid #3A3E45;background:#25282E;color:var(--paper);font-size:22px;line-height:1;cursor:pointer}
+  .seta:active{background:#3A3E45}
+  .seta[disabled]{opacity:.3}
+  .dataatual{flex:1;text-align:center}
+  .dataatual .dia{font-size:21px;font-weight:700;line-height:1.15}
+  .dataatual .rel{font-family:var(--mono);font-size:12px;color:#9BA0A8;letter-spacing:.08em;text-transform:uppercase}
+
+  .tela{padding:18px 16px 0;max-width:720px;margin:0 auto}
+  .secao-titulo{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:26px 2px 10px}
+  .secao-titulo:first-child{margin-top:4px}
+
+  .linha-dinheiro{display:flex;align-items:center;gap:12px;background:var(--card-bg);border:1px solid var(--rule);border-left:7px solid var(--cor);border-radius:12px;padding:10px 14px;margin-bottom:9px}
+  .linha-dinheiro .nome{flex:1;font-weight:600;font-size:18px}
+  .linha-dinheiro .nome small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
+  .campo-valor{display:flex;align-items:baseline;gap:4px}
+  .campo-valor .cifrao{font-family:var(--mono);font-size:14px;color:var(--ink-soft)}
+  input.money{width:120px;border:none;background:transparent;font-family:var(--mono);font-size:27px;font-weight:500;text-align:right;color:var(--ink);padding:6px 0}
+  input.money:focus{outline:none;border-bottom:2px solid var(--cor,var(--ink))}
+  input.money::placeholder{color:#C7C3B7}
+
+  .fita{background:var(--ink);border-radius:14px;padding:16px 16px 14px;margin-top:14px;color:var(--paper)}
+  .fita .rot{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9BA0A8}
+  .fita .valor{font-family:var(--mono);font-size:42px;font-weight:600;line-height:1.1;margin:2px 0 12px}
+  .barra{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#33373E}
+  .barra span{transition:flex-basis .25s ease;min-width:0}
+  .legenda{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+  .legenda i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .legenda div{font-family:var(--mono);font-size:12px;color:#C3C7CD}
+
+  .contador{display:flex;align-items:center;gap:10px;background:var(--card-bg);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
+  .contador .btn{width:56px;height:56px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);font-size:28px;line-height:1;cursor:pointer;color:var(--ink)}
+  .contador .btn:active{background:#E4E0D4}
+  .contador input{flex:1;border:none;background:transparent;text-align:center;font-family:var(--mono);font-size:34px;font-weight:600;color:var(--ink);padding:0;width:100%}
+  .contador input:focus{outline:none}
+  .dica{font-size:14px;color:var(--ink-soft);margin:8px 2px 0}
+
+  .gasto-linha{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .gasto-linha input[type=text]{flex:1;min-width:0;border:1px solid var(--rule);background:var(--card-bg);border-radius:10px;padding:13px 12px;font-family:var(--sans);font-size:16px;color:var(--ink)}
+  .gasto-linha input.gv{width:104px;flex:0 0 104px;border:1px solid var(--rule);background:var(--card-bg);border-radius:10px;padding:13px 10px;font-family:var(--mono);font-size:18px;text-align:right;color:var(--ink)}
+  .gasto-linha input:focus{outline:none;border-color:var(--ink)}
+  .remover{flex:0 0 auto;width:42px;height:46px;border:none;background:transparent;color:var(--ink-soft);font-size:22px;cursor:pointer}
+  .add{width:100%;padding:14px;border:1.5px dashed var(--rule);background:transparent;border-radius:12px;font-family:var(--sans);font-size:16px;font-weight:600;color:var(--ink-soft);cursor:pointer}
+  .add:active{background:#EAE7DC}
+  .total-mini{font-family:var(--mono);font-size:14px;color:var(--ink-soft);text-align:right;margin-top:8px}
+
+  .retirada{background:transparent;border:1.5px dashed var(--rule);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+  .retirada .nome{flex:1;font-weight:600;font-size:17px}
+  .retirada .nome small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
+
+  .rodape{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(to top,var(--paper) 72%,rgba(244,242,236,0));padding:14px 16px calc(10px + env(safe-area-inset-bottom))}
+  .rodape > *{max-width:720px;margin-left:auto;margin-right:auto}
+  .salvar{display:block;width:100%;padding:19px;border:none;border-radius:14px;background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:19px;font-weight:700;cursor:pointer}
+  .salvar:active{background:#3A3E45}
+  .salvar.ok{background:var(--dinheiro)}
+  .abas{display:flex;gap:8px;margin-top:10px}
+  .aba{flex:1;padding:12px;border:1px solid var(--rule);background:var(--card-bg);border-radius:11px;font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink-soft);cursor:pointer}
+  .aba.ativa{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+  .mesnav{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .mesnav .seta{background:var(--card-bg);border:1px solid var(--rule);color:var(--ink)}
+  .mesnav .rotulo{flex:1;text-align:center;font-size:19px;font-weight:700;text-transform:capitalize}
+  .grade{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .bloco{background:var(--card-bg);border:1px solid var(--rule);border-radius:12px;padding:13px 14px}
+  .bloco .rot{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .bloco .num{font-family:var(--mono);font-size:25px;font-weight:600;margin-top:3px;line-height:1.15}
+  .bloco.largo{grid-column:1/-1}
+  .bloco .sub{font-size:13px;color:var(--ink-soft);margin-top:4px}
+
+  .semana{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:12px}
+  .semana .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:5px}
+  .semana .haste{background:#CFCABA;border-radius:4px 4px 0 0;min-height:3px}
+  .semana .col.top .haste{background:var(--ink)}
+  .semana .col.zero .haste{background:#E8E4D8}
+  .semana .rot{font-family:var(--mono);font-size:11px;text-align:center;color:var(--ink-soft)}
+  .semana .col.top .rot{color:var(--ink);font-weight:600}
+
+  .termo{height:16px;border-radius:8px;background:#E4E0D4;overflow:hidden;margin-top:10px}
+  .termo span{display:block;height:100%;border-radius:8px;transition:width .3s ease}
+
+  .hist-linha{display:flex;align-items:center;gap:10px;padding:13px 12px;background:var(--card-bg);border:1px solid var(--rule);border-radius:11px;margin-bottom:7px;cursor:pointer;width:100%;text-align:left;font-family:var(--sans);color:var(--ink)}
+  .hist-linha .d{font-family:var(--mono);font-size:14px;color:var(--ink-soft);width:64px;flex:0 0 64px}
+  .hist-linha .v{flex:1;font-family:var(--mono);font-size:18px;font-weight:500;text-align:right}
+  .hist-linha .q{font-size:13px;color:var(--ink-soft);width:70px;flex:0 0 70px;text-align:right}
+
+  .vazio{text-align:center;padding:40px 20px;color:var(--ink-soft);font-size:16px;border:1.5px dashed var(--rule);border-radius:14px}
+  .secundario{width:100%;padding:15px;margin-top:9px;border:1px solid var(--ink);background:transparent;border-radius:12px;font-family:var(--sans);font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;display:block;text-align:center;text-decoration:none}
+  #saidaTexto{width:100%;height:180px;margin-top:10px;padding:12px;font-family:var(--mono);font-size:12px;border:1px solid var(--rule);border-radius:10px}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+
+<div class="aviso is-hidden" id="aviso">
+  <b>Prévia sem salvamento.</b> Este arquivo só guarda os lançamentos quando está publicado num endereço próprio.
+  Aberto assim, tudo some ao recarregar.
+</div>
+
+<header class="topo">
+  <div class="eyebrow" id="eyebrow">Fechamento do dia</div>
+  <div class="datenav">
+    <button class="seta" id="diaAnt" aria-label="Dia anterior">‹</button>
+    <div class="dataatual">
+      <div class="dia" id="dataDia">—</div>
+      <div class="rel" id="dataRel"></div>
+    </div>
+    <button class="seta" id="diaProx" aria-label="Próximo dia">›</button>
+  </div>
+</header>
+
+<main class="tela" id="telaHoje">
+  <div class="secao-titulo">Quanto entrou</div>
+  <div id="entradas"></div>
+
+  <div class="fita">
+    <div class="rot">Total do dia</div>
+    <div class="valor" id="totalDia">R$ 0,00</div>
+    <div class="barra" id="barra">
+      <span style="flex-basis:0%;background:var(--pix)"></span>
+      <span style="flex-basis:0%;background:var(--cartao)"></span>
+      <span style="flex-basis:0%;background:var(--dinheiro)"></span>
+      <span style="flex-basis:0%;background:var(--apps)"></span>
+    </div>
+    <div class="legenda" id="legenda"></div>
+  </div>
+
+  <div class="secao-titulo">Quantos pedidos e lanches</div>
+  <div class="contador">
+    <button class="btn" id="menos" aria-label="Diminuir">−</button>
+    <input id="lanches" type="number" inputmode="numeric" min="0" value="0">
+    <button class="btn" id="mais" aria-label="Aumentar">+</button>
+  </div>
+  <p class="dica">Aqui vão os <b>lanches</b> (itens), não os pedidos.</p>
+  <div style="margin-top:10px">
+    <div class="gasto-linha">
+      <span style="flex:1;font-size:16px;color:var(--ink-soft)">Pedidos atendidos</span>
+      <input class="gv" id="pedidos" inputmode="numeric" placeholder="0">
+    </div>
+  </div>
+
+  <div class="secao-titulo">Gastos do negócio hoje</div>
+  <div id="gastos"></div>
+  <button class="add" id="addGasto">+ Adicionar gasto</button>
+  <div class="total-mini" id="totalGastos"></div>
+
+  <div class="secao-titulo">Dinheiro que vocês tiraram</div>
+  <div class="retirada">
+    <div class="nome">Retirada pessoal
+      <small>Feira, farmácia, conta de casa. Não é gasto do negócio.</small>
+    </div>
+    <div class="campo-valor">
+      <span class="cifrao">R$</span>
+      <input class="money" id="retirada" inputmode="decimal" placeholder="0,00">
+    </div>
+  </div>
+</main>
+
+<main class="tela is-hidden" id="telaResumo">
+  <div class="mesnav">
+    <button class="seta" id="mesAnt" aria-label="Mês anterior">‹</button>
+    <div class="rotulo" id="mesRot">—</div>
+    <button class="seta" id="mesProx" aria-label="Próximo mês">›</button>
+  </div>
+  <div id="resumoCorpo"></div>
+
+  <div class="secao-titulo">Segurança dos dados</div>
+  <button class="secundario" id="btnBackup">Baixar backup</button>
+  <button class="secundario" id="btnRestaurar">Restaurar backup</button>
+  <input type="file" id="arquivoBackup" accept=".json,application/json" class="is-hidden">
+  <p class="dica" id="statusBackup">Faça um backup por mês e guarde no e-mail ou no Drive.</p>
+  <a class="secundario" href="./custos.html" style="margin-top:16px">Abrir Custo e Preço →</a>
+</main>
+
+<div class="rodape">
+  <button class="salvar" id="btnSalvar">Salvar o dia</button>
+  <div class="abas">
+    <button class="aba ativa" id="tabHoje">Fechar o dia</button>
+    <button class="aba" id="tabResumo">Ver o mês</button>
+  </div>
+</div>
+
+<script>
+/* ============ camada de armazenamento ============ */
+const Store=(function(){
+  let mem={}, ok=false;
+  try{ localStorage.setItem("__t__","1"); localStorage.removeItem("__t__"); ok=true; }catch(e){ ok=false; }
+  return {
+    ok:ok,
+    ler(k){ try{ return ok?localStorage.getItem(k):(mem[k]||null); }catch(e){ return mem[k]||null; } },
+    gravar(k,v){ try{ if(ok) localStorage.setItem(k,v); else mem[k]=v; }catch(e){ mem[k]=v; } }
+  };
+})();
+const CHAVE="foodtruck:dados:v1";
+const CHAVE_CUSTOS="foodtruck:custos:v1";
+
+const CANAIS=[
+  {id:"pix",nome:"Pix",sub:"chave do celular",cor:"var(--pix)"},
+  {id:"cartao",nome:"Cartão",sub:"maquininha",cor:"var(--cartao)"},
+  {id:"dinheiro",nome:"Dinheiro",sub:"espécie",cor:"var(--dinheiro)"},
+  {id:"apps",nome:"Apps",sub:"valor cheio, sem tirar a comissão",cor:"var(--apps)"}
+];
+const DIAS_SEM=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+
+let dados={}, cur=hojeKey(), mesCur=cur.slice(0,7);
+
+function hojeKey(){return chaveDe(new Date());}
+function chaveDe(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dataDe(k){const[a,m,d]=k.split("-").map(Number);return new Date(a,m-1,d);}
+function diaVazio(){return{pix:0,cartao:0,dinheiro:0,apps:0,lanches:0,pedidos:0,gastos:[],retirada:0};}
+function dia(k){if(!dados[k])dados[k]=diaVazio(); if(!dados[k].gastos)dados[k].gastos=[]; return dados[k];}
+function fmt(n){return "R$ "+(Number(n)||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtCurto(n){n=Number(n)||0;return n>=1000?"R$ "+(n/1000).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"k":"R$ "+n.toLocaleString("pt-BR",{maximumFractionDigits:0});}
+function parseMoney(s){
+  if(typeof s!=="string")return Number(s)||0;
+  s=s.replace(/[^\d,.-]/g,"").trim();
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  const n=parseFloat(s);return isNaN(n)?0:n;
+}
+function entradasDe(d){return d.pix+d.cartao+d.dinheiro+d.apps;}
+function gastosDe(d){return (d.gastos||[]).reduce((s,g)=>s+(Number(g.v)||0),0);}
+
+function carregar(){
+  const v=Store.ler(CHAVE);
+  if(v){ try{ dados=JSON.parse(v); }catch(e){ dados={}; } }
+}
+function gravar(){ Store.gravar(CHAVE,JSON.stringify(dados)); }
+
+/* ============ tela do dia ============ */
+function montarEntradas(){
+  const box=document.getElementById("entradas");box.innerHTML="";
+  CANAIS.forEach(c=>{
+    const el=document.createElement("div");
+    el.className="linha-dinheiro";
+    el.style.setProperty("--cor",c.cor);
+    el.innerHTML='<div class="nome">'+c.nome+'<small>'+c.sub+'</small></div>'+
+      '<div class="campo-valor"><span class="cifrao">R$</span>'+
+      '<input class="money" inputmode="decimal" placeholder="0,00" data-canal="'+c.id+'"></div>';
+    const inp=el.querySelector("input");
+    inp.style.setProperty("--cor",c.cor);
+    inp.addEventListener("input",()=>{dia(cur)[c.id]=parseMoney(inp.value);pintarTotal();gravar();});
+    inp.addEventListener("focus",()=>{const v=dia(cur)[c.id];inp.value=v?String(v).replace(".",","):"";inp.select();});
+    inp.addEventListener("blur",()=>{const v=dia(cur)[c.id];inp.value=v?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";});
+    box.appendChild(el);
+  });
+}
+function pintarTotal(){
+  const d=dia(cur), t=entradasDe(d);
+  document.getElementById("totalDia").textContent=fmt(t);
+  const barras=document.getElementById("barra").children;
+  CANAIS.forEach((c,i)=>{barras[i].style.flexBasis=(t>0?d[c.id]/t*100:0)+"%";});
+  const leg=document.getElementById("legenda");leg.innerHTML="";
+  CANAIS.forEach(c=>{
+    if(d[c.id]>0){
+      const el=document.createElement("div");
+      el.innerHTML='<i style="background:'+c.cor+'"></i>'+c.nome+" "+Math.round(d[c.id]/t*100)+"%";
+      leg.appendChild(el);
+    }
+  });
+  if(t===0)leg.innerHTML='<div style="color:#6E737B">Ainda sem lançamentos neste dia.</div>';
+}
+function montarGastos(){
+  const box=document.getElementById("gastos"), d=dia(cur);
+  box.innerHTML="";
+  d.gastos.forEach((g,i)=>{
+    const el=document.createElement("div");
+    el.className="gasto-linha";
+    el.innerHTML='<input type="text" placeholder="Ex: carne, pão, comissão iFood" value="'+String(g.d||"").replace(/"/g,"&quot;")+'">'+
+      '<input class="gv" inputmode="decimal" placeholder="0,00" value="'+(g.v?Number(g.v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"")+'">'+
+      '<button class="remover" aria-label="Remover gasto">✕</button>';
+    const[txt,val]=el.querySelectorAll("input");
+    txt.addEventListener("input",()=>{d.gastos[i].d=txt.value;gravar();});
+    val.addEventListener("input",()=>{d.gastos[i].v=parseMoney(val.value);somaGastos();gravar();});
+    val.addEventListener("focus",()=>{const v=d.gastos[i].v;val.value=v?String(v).replace(".",","):"";val.select();});
+    val.addEventListener("blur",()=>{const v=d.gastos[i].v;val.value=v?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";});
+    el.querySelector(".remover").addEventListener("click",()=>{d.gastos.splice(i,1);montarGastos();somaGastos();gravar();});
+    box.appendChild(el);
+  });
+  somaGastos();
+}
+function somaGastos(){
+  const t=gastosDe(dia(cur));
+  document.getElementById("totalGastos").textContent=t>0?"Gastos do dia: "+fmt(t):"";
+}
+function pintarDia(){
+  const d=dia(cur), dt=dataDe(cur);
+  document.getElementById("dataDia").textContent=
+    dt.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}).replace(/^\w/,m=>m.toUpperCase());
+  const diff=Math.round((dataDe(hojeKey())-dt)/86400000);
+  document.getElementById("dataRel").textContent=diff===0?"Hoje":diff===1?"Ontem":diff>1?"Há "+diff+" dias":"";
+  document.getElementById("diaProx").disabled=(cur>=hojeKey());
+  document.querySelectorAll("input[data-canal]").forEach(inp=>{
+    const v=d[inp.dataset.canal];
+    inp.value=v?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";
+  });
+  document.getElementById("lanches").value=d.lanches||0;
+  document.getElementById("pedidos").value=d.pedidos||"";
+  const ret=document.getElementById("retirada");
+  ret.value=d.retirada?d.retirada.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";
+  montarGastos();pintarTotal();
+}
+
+/* ============ resumo ============ */
+function pintarResumo(){
+  const[ano,mes]=mesCur.split("-").map(Number);
+  document.getElementById("mesRot").textContent=new Date(ano,mes-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  document.getElementById("mesProx").disabled=(mesCur>=hojeKey().slice(0,7));
+  const chaves=Object.keys(dados).filter(k=>k.startsWith(mesCur)).sort()
+    .filter(k=>entradasDe(dados[k])>0||gastosDe(dados[k])>0);
+  const corpo=document.getElementById("resumoCorpo");
+  if(chaves.length===0){
+    corpo.innerHTML='<div class="vazio">Nenhum dia lançado neste mês ainda.<br>Feche um dia e os números aparecem aqui.</div>';
+    return;
+  }
+  let ent=0,gas=0,ret=0,lan=0,ped=0,diasTrab=0;
+  const porCanal={pix:0,cartao:0,dinheiro:0,apps:0};
+  const somaSem=Array(7).fill(0),contSem=Array(7).fill(0);
+  chaves.forEach(k=>{
+    const d=dados[k],e=entradasDe(d);
+    ent+=e;gas+=gastosDe(d);ret+=(d.retirada||0);lan+=(d.lanches||0);ped+=(d.pedidos||0);
+    CANAIS.forEach(c=>porCanal[c.id]+=d[c.id]);
+    if(e>0){diasTrab++;const w=dataDe(k).getDay();somaSem[w]+=e;contSem[w]++;}
+  });
+  const media=diasTrab?ent/diasTrab:0, ticket=ped?ent/ped:(lan?ent/lan:0), sobra=ent-gas-ret;
+  const limite=81000, corte=new Date();corte.setMonth(corte.getMonth()-12);
+  let ano12=0;Object.keys(dados).forEach(k=>{if(dataDe(k)>=corte)ano12+=entradasDe(dados[k]);});
+  const p=Math.min(ano12/limite*100,100);
+  const corTermo=p>85?"var(--apps)":p>65?"#C9871F":"var(--pix)";
+  const mediasSem=somaSem.map((s,i)=>contSem[i]?s/contSem[i]:0);
+  const maxSem=Math.max(...mediasSem,1), topo=mediasSem.indexOf(Math.max(...mediasSem));
+
+  let h='<div class="grade">';
+  h+='<div class="bloco largo"><div class="rot">Entrou no mês</div><div class="num">'+fmt(ent)+'</div>'+
+     '<div class="sub">'+diasTrab+' dias trabalhados · média de '+fmt(media)+' por dia</div></div>';
+  h+='<div class="bloco"><div class="rot">Gastos do negócio</div><div class="num">'+fmt(gas)+'</div></div>';
+  h+='<div class="bloco"><div class="rot">Retiradas de vocês</div><div class="num">'+fmt(ret)+'</div></div>';
+  h+='<div class="bloco largo"><div class="rot">Sobrou em caixa</div><div class="num" style="color:'+
+     (sobra<0?"var(--apps)":"var(--dinheiro)")+'">'+fmt(sobra)+'</div>'+
+     '<div class="sub">Ainda não é o lucro real — falta o custo de cada lanche, que sai na outra ferramenta.</div></div>';
+  h+='<div class="bloco"><div class="rot">Lanches</div><div class="num">'+lan+'</div>'+
+     (ped?'<div class="sub">'+ped+' pedidos · '+(lan/ped).toFixed(1).replace(".",",")+' por pedido</div>':'')+'</div>';
+  h+='<div class="bloco"><div class="rot">Ticket médio</div><div class="num">'+((ped||lan)?fmt(ticket):"—")+'</div></div>';
+
+  h+='<div class="bloco largo"><div class="rot">De onde veio o dinheiro</div><div class="barra" style="margin-top:10px;background:#E4E0D4">';
+  CANAIS.forEach(c=>{h+='<span style="flex-basis:'+(ent?porCanal[c.id]/ent*100:0)+'%;background:'+c.cor+'"></span>';});
+  h+='</div><div class="legenda" style="margin-top:10px">';
+  CANAIS.forEach(c=>{if(porCanal[c.id]>0)h+='<div style="color:var(--ink-soft)"><i style="background:'+c.cor+'"></i>'+c.nome+' '+fmtCurto(porCanal[c.id])+'</div>';});
+  h+='</div></div>';
+
+  h+='<div class="bloco largo"><div class="rot">Média por dia da semana</div><div class="semana">';
+  mediasSem.forEach((v,i)=>{
+    const alt=v?Math.max(v/maxSem*100,4):3;
+    const cls=v===0?"col zero":(i===topo?"col top":"col");
+    h+='<div class="'+cls+'"><div class="haste" style="height:'+alt+'%"></div>'+
+       '<div class="rot">'+DIAS_SEM[i]+'</div>'+
+       '<div class="rot" style="font-size:10px">'+(v?fmtCurto(v).replace("R$ ",""):"—")+'</div></div>';
+  });
+  h+='</div><div class="sub">O dia mais fraco é o primeiro candidato a folga.</div></div>';
+
+  h+='<div class="bloco largo"><div class="rot">Teto do MEI · últimos 12 meses</div>'+
+     '<div class="num">'+fmt(ano12)+' <span style="font-size:15px;color:var(--ink-soft)">de R$ 81.000</span></div>'+
+     '<div class="termo"><span style="width:'+p+'%;background:'+corTermo+'"></span></div>'+
+     '<div class="sub">'+(p>85?"Perto do limite. Conversa com o contador.":"Faltam "+fmt(Math.max(limite-ano12,0))+" para o teto.")+'</div></div></div>';
+
+  h+='<div class="secao-titulo">Dia a dia</div>';
+  chaves.slice().reverse().forEach(k=>{
+    const d=dados[k];
+    h+='<button class="hist-linha" data-dia="'+k+'"><span class="d">'+DIAS_SEM[dataDe(k).getDay()]+' '+k.slice(8)+'/'+k.slice(5,7)+'</span>'+
+       '<span class="v">'+fmt(entradasDe(d))+'</span>'+
+       '<span class="q">'+(d.lanches?d.lanches+" lanches":"—")+'</span></button>';
+  });
+  h+='<button class="secundario" id="btnCopiar">Copiar resumo para o WhatsApp</button>'+
+     '<textarea id="saidaTexto" class="is-hidden" readonly></textarea>';
+  corpo.innerHTML=h;
+
+  corpo.querySelectorAll(".hist-linha").forEach(b=>{
+    b.addEventListener("click",()=>{cur=b.dataset.dia;pintarDia();mostrar("hoje");});
+  });
+  document.getElementById("btnCopiar").addEventListener("click",()=>{
+    const nome=new Date(ano,mes-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+    let x="FOOD TRUCK — "+nome.toUpperCase()+"\n\nEntrou: "+fmt(ent)+"\nDias trabalhados: "+diasTrab+
+      " (média "+fmt(media)+"/dia)\nGastos do negócio: "+fmt(gas)+"\nRetiradas pessoais: "+fmt(ret)+
+      "\nSobrou em caixa: "+fmt(sobra)+"\nLanches: "+lan+(ped?" em "+ped+" pedidos":"")+
+      (ticket?" (ticket "+fmt(ticket)+")":"")+"\n\nMédia por dia da semana:\n";
+    mediasSem.forEach((v,i)=>{if(v)x+="  "+DIAS_SEM[i]+": "+fmt(v)+"\n";});
+    x+="\nTeto MEI (12 meses): "+fmt(ano12)+" de R$ 81.000,00\n";
+    const ta=document.getElementById("saidaTexto");ta.value=x;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(x).then(
+        ()=>{document.getElementById("btnCopiar").textContent="Copiado ✓";},
+        ()=>{ta.classList.remove("is-hidden");ta.select();});
+    }else{ta.classList.remove("is-hidden");ta.select();}
+  });
+}
+
+/* ============ backup ============ */
+function baixarBackup(){
+  const pacote={app:"food-truck",versao:1,exportadoEm:new Date().toISOString(),dados:{}};
+  [CHAVE,CHAVE_CUSTOS].forEach(k=>{
+    const v=Store.ler(k);
+    if(v){try{pacote.dados[k]=JSON.parse(v);}catch(e){}}
+  });
+  const blob=new Blob([JSON.stringify(pacote,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="foodtruck-backup-"+hojeKey()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  document.getElementById("statusBackup").textContent="Backup gerado em "+new Date().toLocaleString("pt-BR")+".";
+}
+function restaurarBackup(arquivo){
+  const leitor=new FileReader();
+  leitor.onload=()=>{
+    try{
+      const p=JSON.parse(leitor.result);
+      if(!p||!p.dados) throw new Error("formato");
+      if(!confirm("Isso substitui os dados que estão no aparelho agora. Continuar?")) return;
+      Object.keys(p.dados).forEach(k=>Store.gravar(k,JSON.stringify(p.dados[k])));
+      carregar();pintarDia();pintarResumo();
+      document.getElementById("statusBackup").textContent="Backup restaurado.";
+    }catch(e){
+      document.getElementById("statusBackup").textContent="Arquivo inválido. Escolha um backup gerado por aqui.";
+    }
+  };
+  leitor.readAsText(arquivo);
+}
+
+/* ============ navegação ============ */
+function mostrar(qual){
+  const hoje=qual==="hoje";
+  document.getElementById("telaHoje").classList.toggle("is-hidden",!hoje);
+  document.getElementById("telaResumo").classList.toggle("is-hidden",hoje);
+  document.getElementById("tabHoje").classList.toggle("ativa",hoje);
+  document.getElementById("tabResumo").classList.toggle("ativa",!hoje);
+  document.getElementById("btnSalvar").classList.toggle("is-hidden",!hoje);
+  document.querySelector(".datenav").classList.toggle("is-hidden",!hoje);
+  document.getElementById("eyebrow").textContent=hoje?"Fechamento do dia":"Resumo do mês";
+  window.scrollTo(0,0);
+  if(!hoje){mesCur=cur.slice(0,7);pintarResumo();}
+}
+function andarDia(n){
+  const d=dataDe(cur);d.setDate(d.getDate()+n);
+  const k=chaveDe(d);if(k>hojeKey())return;
+  cur=k;pintarDia();
+}
+function andarMes(n){
+  const[a,m]=mesCur.split("-").map(Number);
+  const k=chaveDe(new Date(a,m-1+n,1)).slice(0,7);
+  if(k>hojeKey().slice(0,7))return;
+  mesCur=k;pintarResumo();
+}
+
+/* ============ início ============ */
+(function(){
+  if(!Store.ok) document.getElementById("aviso").classList.remove("is-hidden");
+  carregar();montarEntradas();pintarDia();
+
+  document.getElementById("diaAnt").addEventListener("click",()=>andarDia(-1));
+  document.getElementById("diaProx").addEventListener("click",()=>andarDia(1));
+  document.getElementById("mesAnt").addEventListener("click",()=>andarMes(-1));
+  document.getElementById("mesProx").addEventListener("click",()=>andarMes(1));
+  document.getElementById("tabHoje").addEventListener("click",()=>mostrar("hoje"));
+  document.getElementById("tabResumo").addEventListener("click",()=>mostrar("resumo"));
+
+  const lan=document.getElementById("lanches");
+  lan.addEventListener("input",()=>{dia(cur).lanches=Math.max(0,parseInt(lan.value)||0);gravar();});
+  document.getElementById("mais").addEventListener("click",()=>{dia(cur).lanches=(dia(cur).lanches||0)+1;lan.value=dia(cur).lanches;gravar();});
+  document.getElementById("menos").addEventListener("click",()=>{dia(cur).lanches=Math.max(0,(dia(cur).lanches||0)-1);lan.value=dia(cur).lanches;gravar();});
+
+  const ped=document.getElementById("pedidos");
+  ped.addEventListener("input",()=>{dia(cur).pedidos=Math.max(0,parseInt(ped.value)||0);gravar();});
+
+  const ret=document.getElementById("retirada");
+  ret.addEventListener("input",()=>{dia(cur).retirada=parseMoney(ret.value);gravar();});
+  ret.addEventListener("focus",()=>{const v=dia(cur).retirada;ret.value=v?String(v).replace(".",","):"";ret.select();});
+  ret.addEventListener("blur",()=>{const v=dia(cur).retirada;ret.value=v?v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}):"";});
+
+  document.getElementById("addGasto").addEventListener("click",()=>{
+    dia(cur).gastos.push({d:"",v:0});montarGastos();
+    const c=document.querySelectorAll("#gastos input[type=text]");
+    if(c.length)c[c.length-1].focus();
+  });
+
+  const btn=document.getElementById("btnSalvar");
+  btn.addEventListener("click",()=>{
+    if(document.activeElement)document.activeElement.blur();
+    gravar();
+    btn.textContent=Store.ok?"Dia salvo ✓":"Não foi possível salvar";
+    btn.classList.toggle("ok",Store.ok);
+    setTimeout(()=>{btn.textContent="Salvar o dia";btn.classList.remove("ok");},1800);
+  });
+
+  document.getElementById("btnBackup").addEventListener("click",baixarBackup);
+  document.getElementById("btnRestaurar").addEventListener("click",()=>document.getElementById("arquivoBackup").click());
+  document.getElementById("arquivoBackup").addEventListener("change",e=>{
+    if(e.target.files&&e.target.files[0])restaurarBackup(e.target.files[0]);
+    e.target.value="";
+  });
+
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
